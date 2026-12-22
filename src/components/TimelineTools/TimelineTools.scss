@@ -88,4 +88,30 @@
       width: 3.25rem;
     }
   }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__group-row {
+    display: flex;
+    flex-direction: row;
+    // Fill all the space not taken up by the fixed-height reset row below,
+    // so this row's height matches the interval top section's height
+    // (`.edsc-timeline-interval__interval-top`, which also uses flex-grow: 1)
+    flex: 1 1 auto;
+
+    &--reset {
+      // Match the interval bottom section's fixed height
+      // (`.edsc-timeline-interval__interval-bottom`)
+      flex: 0 0 auto;
+      height: variables.$const__timeline--axis-height;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border-top: 1px solid variables.$color__black--250;
+      border-right: 1px solid variables.$color__black--250;
+    }
+  }
 }

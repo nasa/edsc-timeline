@@ -12,10 +12,12 @@ import './TimelinePrimarySection.scss'
  * @param {Object} param0
  * @param {Object} param0.data The timeline data
  * @param {Object} param0.visibleTemporalRange The visible temporal range
+ * @param {Function} param0.onClickOffscreenData Callback function called when an offscreen data indicator is clicked
  */
 export const TimelinePrimarySection = ({
   data,
-  visibleTemporalRange
+  visibleTemporalRange,
+  onClickOffscreenData
 }) => (
   <section className="edsc-timeline-primary-section">
     <ul className="edsc-timeline-primary-section__entries">
@@ -58,13 +60,18 @@ export const TimelinePrimarySection = ({
             }
           })
 
+          // Only treat the offscreen data markers as actionable when there is no data
+          // currently in view and data exists on that side of the visible range
+          const showBeforeMarker = !intervalsInVisibleRange.length
+            && intervalsBeforeVisibleRange.length > 0
+          const showAfterMarker = !intervalsInVisibleRange.length
+            && intervalsAfterVisibleRange.length > 0
+
           const noVisibleDataBeforeMarkerClassnames = classNames([
             'edsc-timeline-primary-section__no-visible-data-marker',
             'edsc-timeline-primary-section__no-visible-data-marker--before',
             {
-              'edsc-timeline-primary-section__no-visible-data-marker--is-visible': (
-                !intervalsInVisibleRange.length && intervalsBeforeVisibleRange.length > 0
-              )
+              'edsc-timeline-primary-section__no-visible-data-marker--is-visible': showBeforeMarker
             }
           ])
 
@@ -72,11 +79,23 @@ export const TimelinePrimarySection = ({
             'edsc-timeline-primary-section__no-visible-data-marker',
             'edsc-timeline-primary-section__no-visible-data-marker--before',
             {
-              'edsc-timeline-primary-section__no-visible-data-marker--is-visible': (
-                !intervalsInVisibleRange.length && intervalsAfterVisibleRange.length > 0
-              )
+              'edsc-timeline-primary-section__no-visible-data-marker--is-visible': showAfterMarker
             }
           ])
+
+          // The closest offscreen interval on each side is used to determine where to
+          // center the timeline when its marker is clicked
+          const closestBeforeInterval = intervalsBeforeVisibleRange[
+            intervalsBeforeVisibleRange.length - 1
+          ]
+          const closestAfterInterval = intervalsAfterVisibleRange[0]
+
+          const beforeCenterTimestamp = closestBeforeInterval
+            ? (closestBeforeInterval[0] + closestBeforeInterval[1]) / 2
+            : null
+          const afterCenterTimestamp = closestAfterInterval
+            ? (closestAfterInterval[0] + closestAfterInterval[1]) / 2
+            : null
 
           const key = `${id}-${i}`
 
@@ -86,7 +105,14 @@ export const TimelinePrimarySection = ({
               key={key}
               title={title}
             >
-              <div className={noVisibleDataBeforeMarkerClassnames}>
+              <button
+                type="button"
+                className={noVisibleDataBeforeMarkerClassnames}
+                disabled={!showBeforeMarker}
+                onClick={() => onClickOffscreenData(beforeCenterTimestamp, id)}
+                title={`Center timeline on ${title} data`}
+                aria-label={`Center timeline on ${title} data before the current view`}
+              >
                 <FaAngleDoubleLeft
                   className="edsc-timeline-primary-section__no-visible-data-icon"
                   style={
@@ -95,7 +121,7 @@ export const TimelinePrimarySection = ({
                     }
                   }
                 />
-              </div>
+              </button>
               <div className="edsc-timeline-primary-section__primary">
                 <div className="edsc-timeline-primary-section__title-wrapper">
                   <h3
@@ -106,7 +132,14 @@ export const TimelinePrimarySection = ({
                   </h3>
                 </div>
               </div>
-              <div className={noVisibleDataAfterMarkerClassnames}>
+              <button
+                type="button"
+                className={noVisibleDataAfterMarkerClassnames}
+                disabled={!showAfterMarker}
+                onClick={() => onClickOffscreenData(afterCenterTimestamp, id)}
+                title={`Center timeline on ${title} data`}
+                aria-label={`Center timeline on ${title} data after the current view`}
+              >
                 <FaAngleDoubleRight
                   className="edsc-timeline-primary-section__no-visible-data-icon"
                   style={
@@ -115,7 +148,7 @@ export const TimelinePrimarySection = ({
                     }
                   }
                 />
-              </div>
+              </button>
             </li>
           )
         })
@@ -123,6 +156,10 @@ export const TimelinePrimarySection = ({
     </ul>
   </section>
 )
+
+TimelinePrimarySection.defaultProps = {
+  onClickOffscreenData: () => {}
+}
 
 TimelinePrimarySection.propTypes = {
   data: PropTypes.arrayOf(
@@ -140,5 +177,6 @@ TimelinePrimarySection.propTypes = {
   visibleTemporalRange: PropTypes.shape({
     end: PropTypes.number,
     start: PropTypes.number
-  }).isRequired
+  }).isRequired,
+  onClickOffscreenData: PropTypes.func
 }

@@ -66,13 +66,26 @@ onFocusedSet | function | | | Callback function that returns the focused interva
 onTemporalSet | function | | | Callback function that returns the temporal range when it is set
 onTimelineMove | function | | | Callback function called when the timeline is moved
 onTimelineMoveEnd | function | | | Callback function called when the timeline is finished moving
+onTimelineReset | function | | | Callback function called when the timeline is reset to its default (initial) center and zoom level via the reset button
 onArrowKeyPan | function | | | Callback function called when arrow keys are used to change the focused interval
+onButtonCenter | function | | | Callback function called when a collection's offscreen data indicator button is used to center the timeline on that data
 onButtonPan | function | | | Callback function called when buttons are used to change the focused interval
 onButtonZoom | function | | | Callback function called when buttons are used to change the zoom level
 onDragPan | function | | | Callback function called when the timeline is panned using dragging
 onFocusedIntervalClick | function | | | Callback function called when a focused interval is clicked
 onScrollPan | function | | | Callback function called when the mouse wheel is used to pan the timeline
 onScrollZoom | function | | | Callback function called when the mouse wheel is used to change the zoom level
+
+### Reset / center on data
+
+The timeline includes a "reset" button (next to the zoom controls) that returns the
+timeline to the center and zoom level it was initially rendered with (the `center` and
+`zoom` props passed in on first mount) - typically the view showing the complete
+collection data. Each data row also renders clickable arrow indicators when that row's
+data exists outside of the current visible range; clicking an arrow centers the timeline
+on the nearest offscreen data for that row. The `onTimelineReset` callback fires for the
+reset button, and `onButtonCenter` fires for the offscreen data arrows (receiving an
+additional `collectionId` field identifying the row that was clicked).
 
 ### Callback function return value
 

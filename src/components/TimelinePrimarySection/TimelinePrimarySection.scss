@@ -53,6 +53,22 @@
     justify-content: center;
     margin-left: 0.125rem;
     margin-right: 0.125rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    // Re-enable pointer events for this button even though the parent section
+    // disables them, so the marker can be clicked when it is visible
+    pointer-events: auto;
+    cursor: default;
+
+    &--is-visible {
+      cursor: pointer;
+    }
+
+    &:disabled {
+      cursor: default;
+      pointer-events: none;
+    }
   }
 
   &__no-visible-data-icon {
@@ -63,6 +79,10 @@
 
     .edsc-timeline-primary-section__no-visible-data-marker--is-visible & {
       opacity: 1;
+    }
+
+    .edsc-timeline-primary-section__no-visible-data-marker--is-visible:hover & {
+      opacity: 0.7;
     }
   }
 }
