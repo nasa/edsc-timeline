@@ -1452,7 +1452,8 @@ export const EDSCTimeline = ({
     startTemporal,
     endTemporal,
     timelinePosition,
-    temporalRangeTooltipWidth
+    temporalRangeTooltipWidth,
+    timelineWrapperWidth
   ])
 
   // Show the tooltip in the following cases
