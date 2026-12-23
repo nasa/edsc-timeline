@@ -77,6 +77,9 @@
     justify-content: center;
     height: auto;
     padding: 0.5rem 0.75rem;
+    // Shift the centered content down by the reset row's height, so it lines up
+    // with .edsc-timeline-primary-section__entries text
+    padding-top: calc(0.5rem + #{variables.$const__timeline--axis-height});
     border-right: 1px solid variables.$color__black--250;
 
     &--horizontal {
