@@ -61,12 +61,14 @@ export const Callbacks = () => {
   ]
 
   const handleArrowKeyPan = (eventData) => console.log('handleArrowKeyPan called', JSON.stringify(eventData))
+  const handleButtonCenter = (eventData) => console.log('handleButtonCenter called', JSON.stringify(eventData))
   const handleButtonPan = (eventData) => console.log('handleButtonPan called', JSON.stringify(eventData))
   const handleButtonZoom = (eventData) => console.log('handleButtonZoom called', JSON.stringify(eventData))
   const handleDragPan = (eventData) => console.log('handleDragPan called', JSON.stringify(eventData))
   const handleFocusedIntervalClick = (eventData) => console.log('handleFocusedIntervalClick called', JSON.stringify(eventData))
   const handleScrollPan = (eventData) => console.log('handleScrollPan called', JSON.stringify(eventData))
   const handleScrollZoom = (eventData) => console.log('handleScrollZoom called', JSON.stringify(eventData))
+  const handleTimelineReset = (eventData) => console.log('handleTimelineReset called', JSON.stringify(eventData))
 
   return (
     <ExampleWrapper
@@ -83,6 +85,7 @@ export const Callbacks = () => {
             maxZoom={5}
             temporalRange={temporal}
             onArrowKeyPan={handleArrowKeyPan}
+            onButtonCenter={handleButtonCenter}
             onButtonPan={handleButtonPan}
             onButtonZoom={handleButtonZoom}
             onDragPan={handleDragPan}
@@ -92,6 +95,7 @@ export const Callbacks = () => {
             onScrollZoom={handleScrollZoom}
             onTemporalSet={handleTemporalSet}
             onTimelineMoveEnd={handleTimelineMove}
+            onTimelineReset={handleTimelineReset}
           />
         )
       }
@@ -117,6 +121,7 @@ export const Callbacks = () => {
     intervals: []
   }]}
   onArrowKeyPan={handleArrowKeyPan}
+  onButtonCenter={handleButtonCenter}
   onButtonPan={handleButtonPan}
   onButtonZoom={handleButtonZoom}
   onDragPan={handleDragPan}
@@ -126,6 +131,7 @@ export const Callbacks = () => {
   onScrollZoom={handleScrollZoom}
   onTemporalSet={handleTemporalSet}
   onTimelineMoveEnd={handleTimelineMove}
+  onTimelineReset={handleTimelineReset}
 />
             `
       }

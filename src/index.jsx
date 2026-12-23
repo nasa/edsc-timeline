@@ -52,12 +52,14 @@ const lethargy = new Lethargy()
  * @param {Function} param0.onTimelineMove Callback function called when the timeline is moved
  * @param {Function} param0.onTimelineMoveEnd Callback function called when the timeline is finished moving
  * @param {Function} param0.onArrowKeyPan Callback function called when arrow keys are used to change the focused interval
+ * @param {Function} param0.onButtonCenter Callback function called when a button is used to center the timeline on a collection's data
  * @param {Function} param0.onButtonPan Callback function called when buttons are used to change the focused interval
  * @param {Function} param0.onButtonZoom Callback function called when buttons are used to change the zoom level
  * @param {Function} param0.onDragPan Callback function called when the timeline is panned using dragging
  * @param {Function} param0.onFocusedIntervalClick Callback function called when a focused interval is clicked
  * @param {Function} param0.onScrollPan Callback function called when the mouse wheel is used to pan the timeline
  * @param {Function} param0.onScrollZoom Callback function called when the mouse wheel is used to change the zoom level
+ * @param {Function} param0.onTimelineReset Callback function called when the timeline is reset to its default (initial) center and zoom
 
  */
 export const EDSCTimeline = ({
@@ -69,6 +71,7 @@ export const EDSCTimeline = ({
   temporalRange: propsTemporalRange,
   zoom,
   onArrowKeyPan,
+  onButtonCenter,
   onButtonPan,
   onButtonZoom,
   onDragPan,
@@ -78,7 +81,8 @@ export const EDSCTimeline = ({
   onScrollZoom,
   onTemporalSet,
   onTimelineMove,
-  onTimelineMoveEnd
+  onTimelineMoveEnd,
+  onTimelineReset
 }) => {
   // Ref for the timeline to access the list DOM element
   const timelineListRef = useRef(null)
@@ -93,6 +97,11 @@ export const EDSCTimeline = ({
   const temporalRangeTooltipRef = useRef(null)
 
   const [center, setCenter] = useState(propsCenter)
+
+  // Store the initial center and zoom values so the timeline can be reset back to the
+  // default view (the complete collection data view shown on the initial page load)
+  const initialCenterRef = useRef(propsCenter)
+  const initialZoomRef = useRef(zoom)
 
   // Store the zoom level and allow for changing props to modify the state
   const [zoomLevel, setZoomLevel] = useState(zoom)
@@ -437,6 +446,69 @@ export const EDSCTimeline = ({
         buildReturnObject({
           newCenter: timestamp,
           newZoom
+        })
+      )
+    }
+  }
+
+  /**
+   * Centers the timeline on the given timestamp, regenerating the timeIntervals around it.
+   * Used when a collection's offscreen data indicator is clicked to bring that data into view.
+   * @param {Integer} timestamp Timestamp to center the timeline on
+   * @param {String} collectionId Optional - id of the collection whose data triggered the centering
+   */
+  const onCenterOnOffscreenData = (timestamp, collectionId) => {
+    const newIntervals = generateNewTimeIntervals(timestamp, zoomLevel)
+
+    updateTimeIntervals(newIntervals)
+    setCenter(timestamp)
+
+    centerTimelineToTimestamp({
+      timestamp,
+      intervals: newIntervals
+    })
+
+    if (onButtonCenter) {
+      onButtonCenter({
+        ...buildReturnObject({ newCenter: timestamp }),
+        collectionId
+      })
+    }
+  }
+
+  /**
+   * Resets the timeline back to its default (initial) center and zoom level, i.e. the
+   * view that displays the complete collection data
+   */
+  const resetTimeline = () => {
+    const defaultCenter = initialCenterRef.current
+    const defaultZoom = initialZoomRef.current
+
+    const newIntervals = generateNewTimeIntervals(defaultCenter, defaultZoom)
+
+    updateTimeIntervals(newIntervals, defaultZoom)
+    setZoomLevel(defaultZoom)
+    setCenter(defaultCenter)
+
+    // Clear the focusedInterval if the zoom level is changing, consistent with other
+    // actions that change the zoom level
+    if (defaultZoom !== zoomLevel && !isEmpty(focusedInterval)) {
+      setFocusedInterval({})
+      if (onFocusedSet) onFocusedSet(buildReturnObject({ newFocusedInterval: {} }))
+    }
+
+    centerTimelineToTimestamp({
+      timestamp: defaultCenter,
+      intervals: newIntervals,
+      zoom: defaultZoom
+    })
+
+    if (onTimelineReset) {
+      onTimelineReset(
+        buildReturnObject({
+          newCenter: defaultCenter,
+          newTimeIntervals: newIntervals,
+          newZoom: defaultZoom
         })
       )
     }
@@ -1185,6 +1257,12 @@ export const EDSCTimeline = ({
     }
   }
 
+  // Whether the timeline is currently showing its default (initial) center and zoom level
+  const isDefaultView = (
+    zoomLevel === initialZoomRef.current
+    && center === initialCenterRef.current
+  )
+
   // Trim the data to MAX_DATA_ROWS if needed
   let trimmedData = data
 
@@ -1374,7 +1452,8 @@ export const EDSCTimeline = ({
     startTemporal,
     endTemporal,
     timelinePosition,
-    temporalRangeTooltipWidth
+    temporalRangeTooltipWidth,
+    timelineWrapperWidth
   ])
 
   // Show the tooltip in the following cases
@@ -1430,16 +1509,19 @@ export const EDSCTimeline = ({
       <TimelineTools
         ref={timelineToolsRef}
         focusedInterval={focusedInterval}
+        isDefaultView={isDefaultView}
         minZoom={minZoom}
         maxZoom={maxZoom}
         temporalRange={temporalRange}
         zoomLevel={zoomLevel}
         onChangeFocusedInterval={onChangeFocusedInterval}
         onChangeZoomLevel={onChangeZoomLevel}
+        onResetTimeline={resetTimeline}
       />
       <TimelinePrimarySection
         data={trimmedData}
         visibleTemporalRange={visibleTemporalRange}
+        onClickOffscreenData={onCenterOnOffscreenData}
       />
       <div className="edsc-timeline__outer-wrapper">
         <div className="edsc-timeline__wrapper">
@@ -1477,6 +1559,7 @@ EDSCTimeline.defaultProps = {
   center: new Date().getTime(),
   focusedInterval: {},
   onArrowKeyPan: null,
+  onButtonCenter: null,
   onButtonPan: null,
   onButtonZoom: null,
   onDragPan: null,
@@ -1487,6 +1570,7 @@ EDSCTimeline.defaultProps = {
   onTemporalSet: null,
   onTimelineMove: null,
   onTimelineMoveEnd: null,
+  onTimelineReset: null,
   minZoom: 1,
   maxZoom: 5,
   temporalRange: {},
@@ -1510,6 +1594,7 @@ EDSCTimeline.propTypes = {
     start: PropTypes.number
   }),
   onArrowKeyPan: PropTypes.func,
+  onButtonCenter: PropTypes.func,
   onButtonPan: PropTypes.func,
   onButtonZoom: PropTypes.func,
   onDragPan: PropTypes.func,
@@ -1520,6 +1605,7 @@ EDSCTimeline.propTypes = {
   onTemporalSet: PropTypes.func,
   onTimelineMove: PropTypes.func,
   onTimelineMoveEnd: PropTypes.func,
+  onTimelineReset: PropTypes.func,
   minZoom: PropTypes.number,
   maxZoom: PropTypes.number,
   temporalRange: PropTypes.shape({

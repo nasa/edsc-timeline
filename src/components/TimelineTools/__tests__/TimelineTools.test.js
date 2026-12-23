@@ -135,6 +135,37 @@ describe('TimelineTools component', () => {
     })
   })
 
+  describe('Reset timeline button', () => {
+    test('calls onResetTimeline', () => {
+      const { props } = setup({
+        onResetTimeline: jest.fn()
+      })
+
+      const button = screen.getByLabelText('Reset timeline to default view')
+
+      fireEvent.click(button)
+
+      expect(props.onResetTimeline).toHaveBeenCalledTimes(1)
+      expect(props.onResetTimeline).toHaveBeenCalledWith()
+    })
+
+    test('is disabled when isDefaultView is true', () => {
+      setup({
+        isDefaultView: true
+      })
+
+      expect(screen.getByLabelText('Reset timeline to default view')).toBeDisabled()
+    })
+
+    test('is enabled when isDefaultView is false', () => {
+      setup({
+        isDefaultView: false
+      })
+
+      expect(screen.getByLabelText('Reset timeline to default view')).toBeEnabled()
+    })
+  })
+
   describe('Focus next interval button', () => {
     test('calls onChangeFocusedInterval', () => {
       const { props } = setup({

@@ -2,7 +2,8 @@ import React from 'react'
 import {
   render,
   screen,
-  within
+  within,
+  fireEvent
 } from '@testing-library/react'
 
 import { TimelinePrimarySection } from '../TimelinePrimarySection'
@@ -113,6 +114,39 @@ describe('TimelinePrimarySection component', () => {
 
       expect(beforeMarker.classList.contains('edsc-timeline-primary-section__no-visible-data-marker--is-visible')).toEqual(true)
     })
+
+    test('clicking the before arrow calls onClickOffscreenData with the closest offscreen timestamp', () => {
+      const onClickOffscreenData = jest.fn()
+
+      setup({
+        data: [
+          {
+            id: 'row1',
+            title: 'Test Data Row 1',
+            intervals: [
+              [
+                new Date('2019-12-30').getTime(),
+                new Date('2019-12-31').getTime(),
+                10
+              ]
+            ]
+          }
+        ],
+        onClickOffscreenData
+      })
+
+      const dataRows = screen.getAllByRole('listitem')
+      const beforeMarker = dataRows[0].getElementsByClassName('edsc-timeline-primary-section__no-visible-data-marker')[0]
+
+      fireEvent.click(beforeMarker)
+
+      const expectedTimestamp = (
+        new Date('2019-12-30').getTime() + new Date('2019-12-31').getTime()
+      ) / 2
+
+      expect(onClickOffscreenData).toHaveBeenCalledTimes(1)
+      expect(onClickOffscreenData).toHaveBeenCalledWith(expectedTimestamp, 'row1')
+    })
   })
 
   describe('when data exists only after the current view', () => {
@@ -137,6 +171,52 @@ describe('TimelinePrimarySection component', () => {
       const afterMarker = dataRows[0].getElementsByClassName('edsc-timeline-primary-section__no-visible-data-marker')[1]
 
       expect(afterMarker.classList.contains('edsc-timeline-primary-section__no-visible-data-marker--is-visible')).toEqual(true)
+    })
+
+    test('clicking the after arrow calls onClickOffscreenData with the closest offscreen timestamp', () => {
+      const onClickOffscreenData = jest.fn()
+
+      setup({
+        data: [
+          {
+            id: 'row1',
+            title: 'Test Data Row 1',
+            intervals: [
+              [
+                new Date('2021-01-01').getTime(),
+                new Date('2021-01-02').getTime(),
+                10
+              ]
+            ]
+          }
+        ],
+        onClickOffscreenData
+      })
+
+      const dataRows = screen.getAllByRole('listitem')
+      const afterMarker = dataRows[0].getElementsByClassName('edsc-timeline-primary-section__no-visible-data-marker')[1]
+
+      fireEvent.click(afterMarker)
+
+      const expectedTimestamp = (
+        new Date('2021-01-01').getTime() + new Date('2021-01-02').getTime()
+      ) / 2
+
+      expect(onClickOffscreenData).toHaveBeenCalledTimes(1)
+      expect(onClickOffscreenData).toHaveBeenCalledWith(expectedTimestamp, 'row1')
+    })
+  })
+
+  describe('when all the data is in view', () => {
+    test('the before and after arrow buttons are disabled', () => {
+      setup()
+
+      const dataRows = screen.getAllByRole('listitem')
+      const beforeMarker = dataRows[0].getElementsByClassName('edsc-timeline-primary-section__no-visible-data-marker')[0]
+      const afterMarker = dataRows[0].getElementsByClassName('edsc-timeline-primary-section__no-visible-data-marker')[1]
+
+      expect(beforeMarker).toBeDisabled()
+      expect(afterMarker).toBeDisabled()
     })
   })
 

@@ -1,10 +1,23 @@
-/* eslint-disable cypress/no-unnecessary-waiting */
 import { getByTestId } from '../support/getByTestId'
+
+// The timeline's width-dependent state (including the value used to position the temporal
+// range tooltip) is populated asynchronously by a ResizeObserver callback after mount/resize.
+// `intervalListWidthInPixels` is set in that same callback and drives `timelineList`'s inline
+// `width` style, so waiting for that style to become a real pixel value is a deterministic,
+// DOM-observable signal that the ResizeObserver has already fired - rather than guessing with
+// a fixed wait.
+const waitForTimelineListToBeMeasured = () => {
+  getByTestId('timelineList').should(($el) => {
+    const { width } = $el[0].style
+
+    expect(parseFloat(width)).to.be.greaterThan(0)
+  })
+}
 
 describe('Window resizing', () => {
   it('resizing the window updates the timeline', () => {
     cy.visit('/temporalRange')
-    cy.wait(200)
+    waitForTimelineListToBeMeasured()
 
     // Mouse over the temporal range
     getByTestId('timelineList').rightclick()
@@ -16,6 +29,7 @@ describe('Window resizing', () => {
 
     // Change the window from 1400x1100 to 1000x1100
     cy.viewport(1000, 1100)
+    waitForTimelineListToBeMeasured()
 
     // Mouse over the temporal range
     getByTestId('timelineList').rightclick()
@@ -38,6 +52,7 @@ describe('Window resizing', () => {
 
     // Reset the window size
     cy.viewport(1400, 1100)
+    waitForTimelineListToBeMeasured()
 
     // Mouse over the temporal range
     getByTestId('timelineList').rightclick()
